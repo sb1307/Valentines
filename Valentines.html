@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>For Jahnavi ❤️</title>
+    <title>For Ammu ❤️</title>
     <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
     <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
     <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
@@ -12,11 +12,37 @@
     <style>
         body { font-family: 'Inter', sans-serif; background-color: #fff1f2; overflow: hidden; }
         .font-serif { font-family: 'Dancing Script', cursive; }
+        
         @keyframes floatUp {
             0% { transform: translateY(0) rotate(0deg); opacity: 0.8; }
             100% { transform: translateY(-110vh) rotate(360deg); opacity: 0; }
         }
-        .heart-float { animation: floatUp var(--duration) linear forwards; position: absolute; bottom: -50px; pointer-events: none; }
+        
+        @keyframes tearDrop {
+            0% { transform: translateY(0); opacity: 1; }
+            100% { transform: translateY(100px); opacity: 0; }
+        }
+
+        .heart-float { 
+            animation: floatUp var(--duration) linear forwards; 
+            position: absolute; 
+            bottom: -50px; 
+            pointer-events: none; 
+        }
+
+        .tear {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background-color: #60a5fa;
+            border-radius: 50% 0 50% 50%;
+            transform: rotate(-45deg);
+            animation: tearDrop 1s infinite;
+        }
+
+        .dog-container {
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
     </style>
 </head>
 <body>
@@ -25,7 +51,6 @@
     <script type="text/babel">
         const { useState, useEffect, useCallback } = React;
 
-        // Inline SVGs for reliability
         const Heart = ({ size = 24, fill = "none", className = "" }) => (
             <svg width={size} height={size} viewBox="0 0 24 24" fill={fill} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
                 <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
@@ -35,7 +60,6 @@
         const App = () => {
             const [stage, setStage] = useState('asking');
             const [noCount, setNoCount] = useState(0);
-            const [noButtonPos, setNoButtonPos] = useState(null);
             const [reasonIndex, setReasonIndex] = useState(0);
             const [hearts, setHearts] = useState([]);
 
@@ -45,10 +69,9 @@
                 "How you make our home feel like the warmest place on earth.",
                 "The way you support my dreams, no matter how big they are.",
                 "Your beautiful smile that brightens even my darkest days.",
-                "Simply because you are you, Jahnavi."
+                "Simply because you are you, Ammu."
             ];
 
-            // Floating background hearts
             useEffect(() => {
                 const interval = setInterval(() => {
                     setHearts(prev => [...prev.slice(-15), {
@@ -61,25 +84,49 @@
                 return () => clearInterval(interval);
             }, []);
 
-            // The "No" button evasion logic
-            const handleNoInteraction = useCallback((e) => {
+            const handleNo = () => {
                 setNoCount(prev => prev + 1);
-                
-                // Calculate random position within viewport bounds
-                const btnWidth = 100;
-                const btnHeight = 50;
-                const newX = Math.random() * (window.innerWidth - btnWidth);
-                const newY = Math.random() * (window.innerHeight - btnHeight);
-                
-                setNoButtonPos({ x: newX, y: newY });
-            }, []);
+            };
 
-            const yesScale = 1 + (noCount * 0.4);
-            const noScale = Math.max(0.3, 1 - (noCount * 0.1));
+            const yesScale = 1 + (noCount * 0.3);
+
+            const DogCharacter = ({ mood }) => {
+                return (
+                    <div className="relative inline-block dog-container scale-150 mb-12">
+                        {/* Tears for Sad Dog */}
+                        {mood === 'sad' && (
+                            <>
+                                <div className="tear" style={{ left: '15px', top: '25px', animationDelay: '0s' }}></div>
+                                <div className="tear" style={{ left: '45px', top: '25px', animationDelay: '0.5s' }}></div>
+                            </>
+                        )}
+                        {mood === 'crying' && (
+                            <>
+                                <div className="tear" style={{ left: '10px', top: '25px', animationDelay: '0s' }}></div>
+                                <div className="tear" style={{ left: '15px', top: '25px', animationDelay: '0.3s' }}></div>
+                                <div className="tear" style={{ left: '45px', top: '25px', animationDelay: '0.6s' }}></div>
+                                <div className="tear" style={{ left: '50px', top: '25px', animationDelay: '0.1s' }}></div>
+                            </>
+                        )}
+
+                        <div className="text-6xl select-none">
+                            {mood === 'happy' ? '🐕' : mood === 'sad' ? '🐕' : '🐩'}
+                        </div>
+                        
+                        <div className="absolute -right-4 top-4 text-4xl transform -rotate-12 transition-all duration-500">
+                            {mood === 'happy' ? '💐' : mood === 'sad' ? '🥀' : '🌧️'}
+                        </div>
+
+                        {mood === 'happy' && (
+                            <div className="absolute -left-4 -top-4 text-2xl animate-bounce">✨</div>
+                        )}
+                    </div>
+                );
+            };
 
             return (
                 <div className="min-h-screen w-full flex items-center justify-center p-4 relative overflow-hidden">
-                    {/* Floating Background */}
+                    {/* Background Hearts */}
                     {hearts.map(h => (
                         <div key={h.id} className="heart-float text-rose-200" style={{left: h.left + '%', '--duration': h.duration + 's'}}>
                             <Heart size={h.size} fill="currentColor" />
@@ -88,73 +135,75 @@
 
                     <div className="z-10 w-full max-w-md text-center">
                         {stage === 'asking' ? (
-                            <div className="space-y-12">
-                                <div className="animate-bounce">
-                                    <Heart size={80} fill="#f43f5e" className="text-rose-500 mx-auto" />
-                                </div>
-                                <h1 className="text-4xl md:text-5xl font-serif font-bold text-rose-900 px-2">
-                                    Jahnavi, will you be my Valentine?
+                            <div className="space-y-6">
+                                <DogCharacter 
+                                    mood={noCount === 0 ? 'happy' : noCount === 1 ? 'sad' : 'crying'} 
+                                />
+                                
+                                <h1 className="text-4xl md:text-5xl font-serif font-bold text-rose-900 px-2 leading-tight">
+                                    {noCount === 0 
+                                        ? "Ammu, will you be my Valentine?" 
+                                        : noCount === 1 
+                                        ? "Ammu... please?" 
+                                        : "You're breaking my heart, Ammu! 😭"}
                                 </h1>
 
-                                <div className="flex flex-col items-center justify-center gap-6 min-h-[300px]">
-                                    {/* YES BUTTON */}
+                                <div className="flex flex-col items-center justify-center gap-6 pt-8">
                                     <button
                                         onClick={() => setStage('revealed')}
                                         style={{ transform: `scale(${yesScale})` }}
-                                        className="bg-green-500 hover:bg-green-600 text-white font-bold py-4 px-12 rounded-full shadow-2xl transition-all duration-300 z-50 flex items-center gap-2"
+                                        className="bg-rose-500 hover:bg-rose-600 text-white font-bold py-4 px-12 rounded-full shadow-2xl transition-all duration-300 flex items-center gap-2 group"
                                     >
-                                        YES! ❤️
+                                        YES! <Heart size={20} fill="white" className="group-hover:animate-ping" />
                                     </button>
 
-                                    {/* NO BUTTON */}
                                     <button
-                                        onMouseEnter={handleNoInteraction}
-                                        onClick={handleNoInteraction}
-                                        style={noButtonPos ? {
-                                            position: 'fixed',
-                                            left: noButtonPos.x,
-                                            top: noButtonPos.y,
-                                            transform: `scale(${noScale})`,
-                                            transition: 'all 0.2s ease-out'
-                                        } : {
-                                            transform: `scale(${noScale})`
-                                        }}
-                                        className="bg-rose-200 text-rose-700 font-bold py-3 px-8 rounded-full border-2 border-rose-300 shadow-md whitespace-nowrap z-40"
+                                        onClick={handleNo}
+                                        className={`bg-white text-rose-400 border-2 border-rose-100 font-bold py-2 px-8 rounded-full transition-all duration-300 ${noCount >= 3 ? 'opacity-0 pointer-events-none' : ''}`}
                                     >
-                                        No
+                                        {noCount === 0 ? "No" : noCount === 1 ? "Are you sure?" : "Please say yes..."}
                                     </button>
                                 </div>
                             </div>
                         ) : (
-                            /* THE SURPRISE REVEAL */
+                            /* THE REVEAL PAGE */
                             <div className="bg-white/90 backdrop-blur-md p-8 rounded-3xl shadow-2xl border border-rose-100 animate-in fade-in zoom-in duration-700">
-                                <h2 className="text-4xl font-serif font-bold text-rose-900 mb-6">
-                                    I knew you'd say Yes! ❤️
-                                </h2>
+                                <div className="mb-6 flex flex-col items-center">
+                                    <div className="text-6xl mb-4 animate-bounce">🐕✨</div>
+                                    <h2 className="text-4xl font-serif font-bold text-rose-900">
+                                        I knew you'd say Yes!
+                                    </h2>
+                                </div>
                                 
                                 <div className="space-y-6 text-rose-800 text-lg font-medium">
-                                    <p>My dearest Jahnavi, you make every day feel like Valentine's Day. I am so lucky to have you as my wife.</p>
+                                    <p className="text-center">My dearest Ammu, you make my world so much brighter. Here are just a few reasons why I love you:</p>
                                     
-                                    <div className="bg-rose-50 p-6 rounded-2xl border-l-4 border-rose-400 relative">
-                                        <p className="italic text-rose-700 min-h-[60px] flex items-center justify-center">
+                                    <div className="bg-rose-50 p-6 rounded-2xl border-l-4 border-rose-400 relative min-h-[140px] flex flex-col justify-center shadow-inner">
+                                        <p className="italic text-rose-700 text-center text-xl font-serif">
                                             "{reasons[reasonIndex]}"
                                         </p>
                                         <button 
                                             onClick={() => setReasonIndex(prev => (prev + 1) % reasons.length)}
-                                            className="mt-4 bg-rose-500 text-white px-4 py-2 rounded-full text-sm flex items-center gap-2 mx-auto hover:bg-rose-600 transition-colors"
+                                            className="mt-6 bg-rose-500 text-white px-6 py-2 rounded-full text-sm flex items-center gap-2 mx-auto hover:bg-rose-600 transition-colors shadow-md active:scale-95"
                                         >
-                                            Next Reason
+                                            See Another Reason
                                         </button>
                                     </div>
                                 </div>
 
-                                <div className="mt-8 pt-6 border-t border-rose-100">
-                                    <p className="text-rose-400 text-sm font-bold uppercase tracking-widest">Always & Forever</p>
-                                    <div className="flex justify-center gap-2 mt-2">
-                                        <Heart size={16} fill="#f43f5e" className="text-rose-500" />
-                                        <Heart size={16} fill="#f43f5e" className="text-rose-500" />
-                                        <Heart size={16} fill="#f43f5e" className="text-rose-500" />
+                                <div className="mt-10 pt-6 border-t border-rose-100 flex flex-col items-center">
+                                    <p className="text-rose-400 text-sm font-bold uppercase tracking-widest">Always & Forever Yours</p>
+                                    <div className="flex justify-center gap-2 mt-3">
+                                        <Heart size={18} fill="#f43f5e" className="text-rose-500" />
+                                        <Heart size={22} fill="#f43f5e" className="text-rose-500 animate-pulse" />
+                                        <Heart size={18} fill="#f43f5e" className="text-rose-500" />
                                     </div>
+                                    <button 
+                                        onClick={() => {setStage('asking'); setNoCount(0);}}
+                                        className="mt-6 text-rose-300 hover:text-rose-500 text-xs transition-colors underline underline-offset-4"
+                                    >
+                                        Restart the Magic
+                                    </button>
                                 </div>
                             </div>
                         )}
